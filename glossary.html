@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="both">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Từ vựng Vật lí · Physics Glossary</title>
+</head>
+<body data-page="glossary">
+  <header class="top">
+    <a class="brand" href="index.html"><span class="logo">⚛</span><span class="bi"><span class="l-en" lang="en">Bilingual Physics Lab</span><span class="l-vi" lang="vi">Vật lí Song ngữ</span></span></a>
+    <nav>
+      <a href="index.html"><span class="bi inline"><span class="l-en">Simulations</span><span class="l-vi">Mô phỏng</span></span></a>
+      <a href="glossary.html" aria-current="page"><span class="bi inline"><span class="l-en">Glossary</span><span class="l-vi">Từ vựng</span></span></a>
+    </nav>
+    <div id="langSwitch"></div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero small">
+      <h1><span class="bi"><span class="l-en" lang="en">Physics glossary</span><span class="l-vi" lang="vi">Thuật ngữ Vật lí Anh – Việt</span></span></h1>
+      <p><span class="bi"><span class="l-en">Tap 🔊 to hear each word. Turn on test mode, then tap a card to check yourself.</span><span class="l-vi">Bấm 🔊 để nghe phát âm. Bật chế độ tự kiểm tra rồi bấm vào từng thẻ để xem nghĩa.</span></span></p>
+    </section>
+    <div class="gloss-tools">
+      <input type="search" id="q" placeholder="Search / Tìm từ…" aria-label="Search / Tìm từ">
+      <label class="toggle"><input type="checkbox" id="hideVi"> <span class="bi inline"><span class="l-en">Test mode (hide Vietnamese)</span><span class="l-vi">Tự kiểm tra (ẩn nghĩa tiếng Việt)</span></span></label>
+      <span class="count"><b id="gCount"></b> <span class="bi inline"><span class="l-en">words</span><span class="l-vi">từ</span></span></span>
+    </div>
+    <div class="filters" id="gFilters"></div>
+    <section class="words glossary" id="glossList"></section>
+  </main>
+
+  <footer class="foot">
+    <span class="bi"><span class="l-en">Runs entirely in your browser, no account needed.</span><span class="l-vi">Chạy hoàn toàn trên trình duyệt, không cần tài khoản.</span></span>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/sims/projectile.js"></script>
+  <script src="js/sims/newton2.js"></script>
+  <script src="js/sims/pendulum.js"></script>
+  <script src="js/sims/waves.js"></script>
+  <script src="js/sims/ohm.js"></script>
+  <script src="js/sims/refraction.js"></script>
+  <script src="js/sims/gas.js"></script>
+  <script src="js/pages.js"></script>
+</body>
+</html>

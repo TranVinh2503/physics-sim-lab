@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="both">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Mô phỏng · Bilingual Physics Lab</title>
+</head>
+<body data-page="sim">
+  <header class="top">
+    <a class="brand" href="index.html"><span class="logo">⚛</span><span class="bi"><span class="l-en" lang="en">Bilingual Physics Lab</span><span class="l-vi" lang="vi">Vật lí Song ngữ</span></span></a>
+    <nav>
+      <a href="index.html"><span class="bi inline"><span class="l-en">Simulations</span><span class="l-vi">Mô phỏng</span></span></a>
+      <a href="glossary.html"><span class="bi inline"><span class="l-en">Glossary</span><span class="l-vi">Từ vựng</span></span></a>
+    </nav>
+    <div id="langSwitch"></div>
+  </header>
+
+  <main class="wrap sim-page">
+    <a class="back" href="index.html">← <span class="bi inline"><span class="l-en">All simulations</span><span class="l-vi">Tất cả mô phỏng</span></span></a>
+    <div class="sim-head">
+      <div class="tags" id="simTags"></div>
+      <h1 id="simTitle"></h1>
+      <p class="sum" id="simSummary"></p>
+    </div>
+
+    <div class="sim-layout">
+      <section class="sim-main">
+        <div class="stage-wrap" id="stageWrap">
+          <div class="stage" id="stage"><canvas id="canvas"></canvas></div>
+          <div class="toolbar">
+            <button type="button" class="btn" id="play"></button>
+            <button type="button" class="btn" id="reset"></button>
+            <label class="speed"><span class="bi inline"><span class="l-en">Speed</span><span class="l-vi">Tốc độ</span></span>
+              <select id="speed">
+                <option value="0.25">×0.25</option>
+                <option value="0.5">×0.5</option>
+                <option value="1" selected>×1</option>
+                <option value="2">×2</option>
+              </select>
+            </label>
+            <span class="grow"></span>
+            <button type="button" class="btn ghost" id="fs" title="Full screen / Toàn màn hình">⛶</button>
+          </div>
+        </div>
+        <div class="narration-box">
+          <div class="nar-title">🗣 <span class="bi inline"><span class="l-en">What's happening?</span><span class="l-vi">Điều gì đang xảy ra?</span></span></div>
+          <div class="narration" id="narration" aria-live="polite"></div>
+        </div>
+        <div class="readouts" id="readouts"></div>
+      </section>
+
+      <aside class="sim-side">
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <div class="pane" id="pane-controls"><div id="controls"></div></div>
+        <div class="pane" id="pane-ideas" hidden></div>
+        <div class="pane" id="pane-vocab" hidden></div>
+        <div class="pane" id="pane-quiz" hidden></div>
+      </aside>
+    </div>
+
+    <section id="others"></section>
+  </main>
+
+  <footer class="foot">
+    <span class="bi"><span class="l-en">Space: run / pause · R: reset</span><span class="l-vi">Phím cách: chạy / dừng · R: làm lại</span></span>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/sims/projectile.js"></script>
+  <script src="js/sims/newton2.js"></script>
+  <script src="js/sims/pendulum.js"></script>
+  <script src="js/sims/waves.js"></script>
+  <script src="js/sims/ohm.js"></script>
+  <script src="js/sims/refraction.js"></script>
+  <script src="js/sims/gas.js"></script>
+  <script src="js/pages.js"></script>
+</body>
+</html>

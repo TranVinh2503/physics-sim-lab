@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="both">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Vật lí Song ngữ · Bilingual Physics Lab</title>
+  <meta name="description" content="Học Vật lí qua mô phỏng tương tác, song ngữ Việt – Anh.">
+</head>
+<body data-page="catalog">
+  <header class="top">
+    <a class="brand" href="index.html"><span class="logo">⚛</span><span class="bi"><span class="l-en" lang="en">Bilingual Physics Lab</span><span class="l-vi" lang="vi">Vật lí Song ngữ</span></span></a>
+    <nav>
+      <a href="index.html" aria-current="page"><span class="bi inline"><span class="l-en">Simulations</span><span class="l-vi">Mô phỏng</span></span></a>
+      <a href="glossary.html"><span class="bi inline"><span class="l-en">Glossary</span><span class="l-vi">Từ vựng</span></span></a>
+    </nav>
+    <div id="langSwitch"></div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1><span class="bi"><span class="l-en" lang="en">Learn physics by experimenting, and learn English while you do it.</span><span class="l-vi" lang="vi">Học Vật lí qua thí nghiệm mô phỏng, học tiếng Anh ngay trong lúc thực hành.</span></span></h1>
+      <div class="features">
+        <div class="feat"><span class="fi">🧪</span><span class="bi"><span class="l-en"><b id="simCount">7</b> interactive simulations</span><span class="l-vi">Mô phỏng tương tác, kéo thả trực tiếp</span></span></div>
+        <div class="feat"><span class="fi">🌏</span><span class="bi"><span class="l-en">Switch VI · VI + EN · EN at any time</span><span class="l-vi">Chuyển tiếng Việt · song ngữ · tiếng Anh bất cứ lúc nào</span></span></div>
+        <div class="feat"><span class="fi">🔊</span><span class="bi"><span class="l-en"><b id="wordCount">70</b> key words with pronunciation</span><span class="l-vi">Thuật ngữ có phiên âm và phát âm</span></span></div>
+        <div class="feat"><span class="fi">✅</span><span class="bi"><span class="l-en">Quick quizzes with explanations</span><span class="l-vi">Câu hỏi nhanh có giải thích</span></span></div>
+      </div>
+    </section>
+    <div class="filters" id="filters"></div>
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <footer class="foot">
+    <span class="bi"><span class="l-en">Runs entirely in your browser, no account needed.</span><span class="l-vi">Chạy hoàn toàn trên trình duyệt, không cần tài khoản.</span></span>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/sims/projectile.js"></script>
+  <script src="js/sims/newton2.js"></script>
+  <script src="js/sims/pendulum.js"></script>
+  <script src="js/sims/waves.js"></script>
+  <script src="js/sims/ohm.js"></script>
+  <script src="js/sims/refraction.js"></script>
+  <script src="js/sims/gas.js"></script>
+  <script src="js/pages.js"></script>
+</body>
+</html>

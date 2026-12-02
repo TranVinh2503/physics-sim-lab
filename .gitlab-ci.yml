@@ -1,0 +1,12 @@
+# GitLab Pages: xuất bản nguyên thư mục gốc (web tĩnh, không cần build).
+pages:
+  image: alpine:latest
+  stage: deploy
+  script:
+    - mkdir -p public
+    - cp -r index.html sim.html glossary.html favicon.svg css js public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
