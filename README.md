@@ -1,5 +1,7 @@
 # Vật lí Song ngữ · Bilingual Physics Lab
 
+**Trường THPT Mông Dương – Quảng Ninh**
+
 Hệ thống học Vật lí qua mô phỏng tương tác, song ngữ Việt – Anh. Học sinh vừa làm thí nghiệm ảo vừa học thuật ngữ và câu tiếng Anh chuyên ngành.
 
 Đây là **web tĩnh thuần**: HTML + CSS + JavaScript, không có backend, không database, không cần đăng nhập, không có bước build. Mở `index.html` bằng trình duyệt là chạy được, kể cả khi không có mạng.
@@ -62,6 +64,7 @@ Tạo project mới từ repo hoặc tải thư mục lên. Không cần lệnh 
 index.html          trang danh mục mô phỏng
 sim.html            trang xem một mô phỏng (sim.html?id=projectile)
 glossary.html       trang từ vựng
+assets/             logo nhà trường, favicon
 css/style.css       giao diện
 js/core.js          lõi: chế độ ngôn ngữ, phát âm, lưu tiến độ, hàm vẽ
 js/pages.js         dựng 3 trang

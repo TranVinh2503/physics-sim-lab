@@ -4,7 +4,7 @@ pages:
   stage: deploy
   script:
     - mkdir -p public
-    - cp -r index.html sim.html glossary.html favicon.svg css js public/
+    - cp -r index.html sim.html glossary.html assets css js public/
   artifacts:
     paths:
       - public

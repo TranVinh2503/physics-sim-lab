@@ -58,7 +58,7 @@
       grid.innerHTML = list
         .map((s) => {
           const pr = BPL.progress.get(s.id);
-          return `<a class="card" href="sim.html?id=${s.id}">
+          return `<a class="card topic-${s.topic}" href="sim.html?id=${s.id}">
             <div class="thumb"><canvas data-thumb="${s.id}" width="480" height="300"></canvas>
               ${pr ? `<span class="badge-done">✓ ${pr.score}/${pr.total}</span>` : ''}</div>
             <div class="card-body">
@@ -91,6 +91,8 @@
     if (count) count.textContent = BPL.sims.length;
     const words = $('#wordCount');
     if (words) words.textContent = BPL.sims.reduce((n, s) => n + s.vocab.length, 0);
+    const quizzes = $('#quizCount');
+    if (quizzes) quizzes.textContent = BPL.sims.reduce((n, s) => n + s.quiz.length, 0);
   }
 
   /* ------------------------------------------------------------ trang mô phỏng */
@@ -107,7 +109,7 @@
 
     // tiêu đề
     const setTitle = () => {
-      document.title = `${L() === 'vi' ? sim.title.vi : sim.title.en} · ${L() === 'vi' ? 'Vật lí song ngữ' : 'Bilingual Physics Lab'}`;
+      document.title = `${L() === 'vi' ? sim.title.vi : sim.title.en} · ${L() === 'vi' ? 'Vật lí Song ngữ · THPT Mông Dương' : 'Bilingual Physics Lab · Mong Duong High School'}`;
     };
     $('#simTitle').innerHTML = bi(sim.title);
     $('#simTags').innerHTML = `<span class="tag">${bi(UI.grade(sim.grade), 'inline')}</span><span class="tag t-${sim.topic}">${bi(BPL.topics[sim.topic], 'inline')}</span>`;
