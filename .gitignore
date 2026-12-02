@@ -1,0 +1,5 @@
+# Tài liệu nội bộ, không xuất bản lên web
+*.docx
+*.pdf
+~$*
+.DS_Store
