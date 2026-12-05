@@ -1,0 +1,22 @@
+{
+  "name": "physics-sim-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vật lí Song ngữ · Bilingual Physics Lab – THPT Mông Dương. Gồm backend (Express + PostgreSQL), frontend (Next.js) và shared (mô phỏng, nội dung).",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspaces",
+    "db:migrate": "npm run db:migrate -w backend",
+    "db:seed": "npm run db:seed -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

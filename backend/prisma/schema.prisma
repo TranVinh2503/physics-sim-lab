@@ -1,0 +1,167 @@
+// Cơ sở dữ liệu: tài khoản giáo viên, lớp, mã học sinh ẩn danh, dữ liệu thực nghiệm.
+// Không lưu họ tên học sinh: mỗi học sinh chỉ có một mã (ví dụ 10A1-K7QD).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  REVIEWER
+}
+
+enum Phase {
+  PRE
+  POST
+  DELAYED
+}
+
+model User {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  name         String
+  passwordHash String
+  role         Role           @default(TEACHER)
+  subject      String?
+  createdAt    DateTime       @default(now())
+  classes      Classroom[]
+  reviews      ExpertReview[]
+}
+
+model Classroom {
+  id        String    @id @default(cuid())
+  name      String
+  grade     Int       @default(10)
+  teacherId String
+  teacher   User      @relation(fields: [teacherId], references: [id])
+  // Các bước thực nghiệm giáo viên mở cho lớp
+  openPre     Boolean @default(false)
+  openLearn   Boolean @default(false)
+  openPost    Boolean @default(false)
+  openDelayed Boolean @default(false)
+  // Đề dùng cho từng giai đoạn (A hoặc B, hai đề tương đương)
+  formPre     String  @default("A")
+  formPost    String  @default("B")
+  formDelayed String  @default("A")
+  // Mô phỏng dùng trong buổi thực nghiệm POE
+  poeSims   String[]  @default(["free-fall", "projectile", "inertia", "friction", "energy"])
+  createdAt DateTime  @default(now())
+  students  Student[]
+}
+
+model Student {
+  id          String         @id @default(cuid())
+  code        String         @unique
+  classroomId String
+  classroom   Classroom      @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  consent     Boolean        @default(false)
+  consentAt   DateTime?
+  lastSeenAt  DateTime?
+  createdAt   DateTime       @default(now())
+  events      Event[]
+  tests       TestAttempt[]
+  poe         PoeResponse[]
+  surveys     SurveyResponse[]
+  quizzes     QuizAttempt[]
+}
+
+// Nhật ký học tập (learning analytics): mở bài, chạy mô phỏng, đổi thông số, đổi ngôn ngữ, nghe từ…
+model Event {
+  id        BigInt   @id @default(autoincrement())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  type      String
+  simId     String?
+  lang      String?
+  data      Json?
+  at        DateTime @default(now())
+
+  @@index([studentId, at])
+  @@index([type])
+  @@index([simId])
+}
+
+model TestAttempt {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  phase       Phase
+  form        String
+  answers     Json     // { itemId: chosenIndex }
+  physicsScore Int
+  physicsTotal Int
+  englishScore Int
+  englishTotal Int
+  startedAt   DateTime
+  submittedAt DateTime @default(now())
+
+  @@unique([studentId, phase])
+}
+
+model PoeResponse {
+  id               String   @id @default(cuid())
+  studentId        String
+  student          Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  simId            String
+  predictChoice    Int
+  predictConfidence Int
+  predictReason    String?
+  postChoice       Int
+  postConfidence   Int
+  explanation      String
+  transferChoice   Int?
+  correctBefore    Boolean
+  correctAfter     Boolean
+  transferCorrect  Boolean?
+  observeRuns      Int      @default(0)
+  observeSeconds   Int      @default(0)
+  lang             String?
+  createdAt        DateTime @default(now())
+
+  @@unique([studentId, simId])
+}
+
+model SurveyResponse {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  surveyId  String   // attitude-pre | attitude-post | experience
+  answers   Json
+  createdAt DateTime @default(now())
+
+  @@unique([studentId, surveyId])
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  simId     String
+  score     Int
+  total     Int
+  answers   Json
+  createdAt DateTime @default(now())
+
+  @@index([studentId, simId])
+}
+
+// Phiếu thẩm định của giáo viên/chuyên gia
+model ExpertReview {
+  id         String   @id @default(cuid())
+  reviewerId String
+  reviewer   User     @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+  target     String   // "overall" hoặc id mô phỏng
+  scores     Json     // { criterionId: 1..5 }
+  notes      Json     // { criterionId: "góp ý" }
+  comment    String?
+  updatedAt  DateTime @updatedAt
+  createdAt  DateTime @default(now())
+
+  @@unique([reviewerId, target])
+}

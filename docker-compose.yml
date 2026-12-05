@@ -1,0 +1,45 @@
+# Chạy toàn bộ hệ thống:            docker compose up -d --build
+# Lần đầu tạo tài khoản quản trị:   docker compose exec backend npx tsx prisma/seed.ts
+# Biến môi trường đặt trong file .env cạnh file này (xem README).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: physics
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-doi-mat-khau-csdl}
+      POSTGRES_DB: physics_lab
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U physics -d physics_lab"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://physics:${DB_PASSWORD:-doi-mat-khau-csdl}@db:5432/physics_lab
+      AUTH_SECRET: ${AUTH_SECRET:?Hãy đặt AUTH_SECRET trong file .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@local.test}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-doi-mat-khau-ngay}
+      ADMIN_NAME: ${ADMIN_NAME:-Quản trị viên}
+      # 1 = cho phép đăng nhập qua http (mạng LAN trong trường). Khi đã có HTTPS, đặt 0.
+      INSECURE_COOKIE: ${INSECURE_COOKIE:-1}
+    # Không mở cổng ra ngoài: chỉ frontend gọi tới backend trong mạng nội bộ của Docker.
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args: { BACKEND_URL: http://backend:4000 }
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

@@ -1,12 +1,21 @@
-# GitLab Pages: xuất bản nguyên thư mục gốc (web tĩnh, không cần build).
-pages:
-  image: alpine:latest
-  stage: deploy
+# Kiểm tra mỗi lần đẩy mã: kiểu TypeScript, kiểm thử (mô phỏng, thống kê, API, ranh giới) và build frontend.
+image: node:22-bookworm-slim
+
+variables:
+  DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/physics_lab"
+  AUTH_SECRET: "ci-only-secret-ci-only-secret-ci-only-secret"
+
+cache:
+  key:
+    files: [package-lock.json]
+  paths: [.npm/]
+
+check:
+  stage: test
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends openssl
+    - npm ci --cache .npm --prefer-offline
   script:
-    - mkdir -p public
-    - cp -r index.html sim.html glossary.html assets css js public/
-  artifacts:
-    paths:
-      - public
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - npm run lint
+    - npm test
+    - npm run build

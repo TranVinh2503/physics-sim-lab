@@ -1,0 +1,35 @@
+{
+  "name": "@bpl/backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API máy chủ (Node.js + Express + Prisma/PostgreSQL) cho hệ thống Vật lí Song ngữ.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/index.ts",
+    "start": "tsx src/index.ts",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx --env-file=.env prisma/seed.ts",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@bpl/shared": "*",
+    "@prisma/client": "6.19.3",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "jose": "^6.2.19",
+    "tsx": "^4.23.15",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.9",
+    "@types/express": "^5.0.3",
+    "@types/node": "^22",
+    "prisma": "6.19.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

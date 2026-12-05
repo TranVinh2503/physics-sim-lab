@@ -1,5 +1,16 @@
-# Tài liệu nội bộ, không xuất bản lên web
+# Tài liệu nội bộ (thuyết minh, kế hoạch thực nghiệm…): để hết trong docs/, không đưa lên git
+docs/
 *.docx
 *.pdf
 ~$*
 .DS_Store
+
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.local
+**/.env
+exports/

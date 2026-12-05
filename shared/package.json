@@ -1,0 +1,26 @@
+{
+  "name": "@bpl/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mã dùng chung cho backend và frontend: mô phỏng, nội dung bài học/đề/khảo sát, thống kê, kiểm chứng.",
+  "type": "module",
+  "exports": {
+    "./sims": "./sims/index.ts",
+    "./sims/types": "./sims/types.ts",
+    "./sims/*": "./sims/*.js",
+    "./engine/core": "./engine/core.ts",
+    "./content/*": "./content/*.ts",
+    "./stats": "./stats.ts",
+    "./verify": "./verify.ts"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "verify": "vitest run tests/accuracy.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
