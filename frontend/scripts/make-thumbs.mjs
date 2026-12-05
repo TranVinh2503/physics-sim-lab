@@ -17,9 +17,11 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const PORT = 9400 + Math.floor(Math.random() * 400);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Thời điểm chụp (giây sau khi chạy lại): bóng ở đỉnh quỹ đạo, bi đang rơi, xe vừa chạy… */
-const WAIT = { projectile: 1.25, 'free-fall': 0.9, 'uniform-accel': 1.2, 'work-power': 2, collision: 1.2, newton3: 0.35, 'motion-graph': 2, drag: 3 };
+const WAIT = { projectile: 1.25, 'free-fall': 0.9, 'uniform-accel': 1.2, 'work-power': 2, collision: 1.2, newton3: 0.35, 'surface-volume': 2.2, osmosis: 3, photosynthesis: 4, respiration: 7, mitosis: 8.2, meiosis: 6.2, 'microbe-growth': 30, virus: 11.5, enzyme: 4, transpiration: 4, breathing: 1.2, heart: 0.7, immune: 8, glucose: 14, nerve: 0.15, tropism: 5, 'motion-graph': 2, drag: 3 };
 
-const list = process.env.IDS ? process.env.IDS.split(',') : ['measurement', 'displacement', 'velocity', 'motion-graph', 'uniform-accel', 'free-fall', 'projectile', 'forces', 'inertia', 'newton2', 'newton3', 'tension', 'friction', 'drag', 'torque', 'work-power', 'energy', 'collision', 'circular', 'spring', 'pressure', 'gas', 'pendulum', 'waves', 'ohm', 'refraction'];
+const list = process.env.IDS ? process.env.IDS.split(',') : ['measurement', 'displacement', 'velocity', 'motion-graph', 'uniform-accel', 'free-fall', 'projectile', 'forces', 'inertia', 'newton2', 'newton3', 'tension', 'friction', 'drag', 'torque', 'work-power', 'energy', 'collision', 'circular', 'spring', 'pressure', 'gas', 'pendulum', 'waves', 'ohm', 'refraction',
+  'surface-volume', 'cell-explorer', 'osmosis', 'enzyme', 'photosynthesis', 'respiration', 'mitosis', 'meiosis', 'microbe-growth', 'virus',
+  'transpiration', 'breathing', 'heart', 'immune', 'glucose', 'nerve', 'tropism'];
 
 mkdirSync(OUT, { recursive: true });
 const profile = mkdtempSync(join(tmpdir(), 'thumbs-'));

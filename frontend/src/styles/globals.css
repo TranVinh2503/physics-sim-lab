@@ -977,3 +977,4 @@ html[data-lang="both"] .brand-title > .l-vi, html[data-lang="both"] .brand-schoo
 .rs-n { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
 tr.dup td { color: var(--muted); text-decoration: line-through; }
 tr.rec td { background: #fff8e6; font-weight: 600; }
+.grade-card.gc-bio { border-top-color: #2e9a4a; } .grade-card.gc-bio .gc-num { font-size: 64px; top: -4px; opacity: .25; }

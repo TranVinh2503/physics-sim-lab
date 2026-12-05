@@ -1,0 +1,15 @@
+# Caddy: HTTPS tự động (Let's Encrypt) cho tên miền chính; www chuyển về tên miền chính.
+# Biến DOMAIN lấy từ .env (docker-compose.prod.yml truyền vào).
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy frontend:3000
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}

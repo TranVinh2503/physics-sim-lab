@@ -17,7 +17,9 @@ export type VerifyCase = {
 };
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Sim = {
-  id: string; grade: number; topic: string; title: Bi; summary: Bi;
+  id: string; grade: number; topic: string;
+  /** Môn học (mặc định Vật lí). */
+  subject?: 'physics' | 'biology'; title: Bi; summary: Bi;
   controls: Control[]; thumbT?: number; autoplay?: boolean; static?: boolean; runLabel?: Bi; hint?: Bi;
   init: (p: any) => any; step: (s: any, dt: number, p: any) => void; done?: (s: any) => boolean;
   draw: (ctx: CanvasRenderingContext2D, W: number, H: number, s: any, p: any) => void;

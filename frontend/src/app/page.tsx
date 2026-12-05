@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { grades } from '@bpl/shared/content/curriculum';
-import { sims } from '@bpl/shared/sims';
+import { sims, bioSims } from '@bpl/shared/sims';
 import { Bi, B } from '@/components/common/Bi';
 import { Reveal } from '@/components/common/Reveal';
 import { getMe } from '@/lib/api';
@@ -29,8 +29,8 @@ export default async function Home() {
       <section className="hero-band">
         <div className="hero-inner">
           <div className="hero-text">
-            <span className="eyebrow"><B en="Physics 10 · 11 · 12 · Ket noi tri thuc" vi="Vật lí 10 · 11 · 12 · Kết nối tri thức" /></span>
-            <h1><Bi t={{ en: 'Learn physics by doing the experiment yourself', vi: 'Học Vật lí bằng cách tự làm thí nghiệm' }} /></h1>
+            <span className="eyebrow"><B en="Physics · Biology · Ket noi tri thuc" vi="Vật lí · Sinh học · Kết nối tri thức" /></span>
+            <h1><Bi t={{ en: 'Learn science by doing the experiment yourself', vi: 'Học Khoa học tự nhiên bằng cách tự làm thí nghiệm' }} /></h1>
             <p className="lead"><Bi t={{ en: 'Pick a lesson from your textbook, change the quantities, watch what happens, then work out the result with the formula. In Vietnamese and English.', vi: 'Chọn bài theo SGK, thay đổi đại lượng, quan sát điều xảy ra, rồi tự tính kết quả bằng công thức. Song ngữ Việt – Anh.' }} /></p>
             <div className="hero-cta">
               <Link className="btn-hero solid" href="/simulations"><B en="Choose a lesson" vi="Chọn bài học" /> →</Link>
@@ -103,6 +103,15 @@ export default async function Home() {
                 </Link>
               </Reveal>
             ))}
+            <Reveal delay={grades.length * 80}>
+              <Link href="/sinh-hoc" className="grade-card gc-bio">
+                <span className="gc-num">🧬</span>
+                <b><B en="Biology 10 · 11" vi="Sinh học 10 · 11" /></b>
+                <span className="gc-meta">{bioSims.length} <B en="simulations" vi="mô phỏng" /></span>
+                <span className="gc-chips">{['Tế bào', 'Enzyme, quang hợp', 'Phân bào', 'Vi sinh vật, virus', 'Tim, hô hấp', 'Miễn dịch', 'Xung thần kinh'].map((t) => <i key={t}>{t}</i>)}</span>
+                <span className="card-cta"><B en="See the lessons" vi="Xem các bài" /> →</span>
+              </Link>
+            </Reveal>
           </div>
         </section>
 

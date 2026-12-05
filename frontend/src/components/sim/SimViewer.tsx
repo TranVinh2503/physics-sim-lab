@@ -3,7 +3,7 @@
    Vòng lặp vật lí chạy bằng requestAnimationFrame với bước con ≤ 1/240 s (giống bộ kiểm chứng). */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { simById, sims } from '@bpl/shared/sims';
+import { simById, sameSubject } from '@bpl/shared/sims';
 import type { Control, Params, Sim } from '@bpl/shared/sims/types';
 import { num, type Bi as BiT } from '@bpl/shared/engine/core';
 import { Bi, B } from '@/components/common/Bi';
@@ -414,8 +414,8 @@ export default function SimViewer({ id, student, poeDone, poeFirst }: { id: stri
         <p className="kbd-hint"><Bi t={{ en: '<kbd>Space</kbd> run / pause · <kbd>R</kbd> reset', vi: '<kbd>Phím cách</kbd> chạy / dừng · <kbd>R</kbd> làm lại' }} inline /></p>
         {exercises[sim.id]?.length > 0 && <div id="buoc-bai-tap"><ExercisePanel list={exercises[sim.id]} simId={sim.id} onTry={tryPreset} /></div>}
         <details className="others-wrap">
-          <summary><Bi t={sim.grade === 9 ? { en: 'More simulations', vi: 'Mô phỏng khác' } : { en: `More Grade ${sim.grade} simulations`, vi: `Mô phỏng khác của lớp ${sim.grade}` }} inline /></summary>
-          <div className="others">{sims.filter((x) => x.id !== sim.id && (sim.grade === 9 ? x.grade === 10 : x.grade === sim.grade)).map((x) => <Link key={x.id} href={`/sim/${x.id}`} className="other"><Bi t={x.title} inline /></Link>)}</div>
+          <summary><Bi t={sim.subject === 'biology' ? { en: `More Biology ${sim.grade} simulations`, vi: `Mô phỏng Sinh học ${sim.grade} khác` } : sim.grade === 9 ? { en: 'More simulations', vi: 'Mô phỏng khác' } : { en: `More Grade ${sim.grade} simulations`, vi: `Mô phỏng khác của lớp ${sim.grade}` }} inline /></summary>
+          <div className="others">{sameSubject(sim).filter((x) => x.id !== sim.id && (sim.grade === 9 ? x.grade === 10 : x.grade === sim.grade)).map((x) => <Link key={x.id} href={`/sim/${x.id}`} className="other"><Bi t={x.title} inline /></Link>)}</div>
         </details>
       </section>
 

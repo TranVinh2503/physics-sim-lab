@@ -2,6 +2,7 @@
    Mỗi bài gắn với mô phỏng tương ứng (nếu bài có nội dung mô phỏng được).
    Lớp 11, 12 và KHTN 9: tên bài cần giáo viên đối chiếu lại với SGK đang dùng ở trường. */
 import type { Bi } from '../engine/core';
+import { bioGrades } from './biology';
 
 export type Lesson = { no: number; title: Bi; sims: string[]; kind?: 'theory' | 'practice' | 'exercise' };
 export type Chapter = { no: string; title: Bi; lessons: Lesson[] };
@@ -196,6 +197,6 @@ export const grades: Grade[] = [
   { grade: 9, label: { en: 'Review: Science 9', vi: 'Ôn tập KHTN 9' }, book: { en: 'Natural Science 9 · Ket noi tri thuc', vi: 'Khoa học tự nhiên 9 · Kết nối tri thức' }, chapters: grade9 },
 ];
 
-/** Các bài trong SGK (mọi khối) có dùng mô phỏng này. */
+/** Các bài trong SGK (mọi khối, mọi môn) có dùng mô phỏng này. */
 export const lessonsOf = (simId: string) =>
-  grades.flatMap((g) => g.chapters.flatMap((c) => c.lessons.filter((l) => l.sims.includes(simId)).map((l) => ({ ...l, chapter: c.no, grade: g.grade }))));
+  [...grades, ...bioGrades].flatMap((g) => g.chapters.flatMap((c) => c.lessons.filter((l) => l.sims.includes(simId)).map((l) => ({ ...l, chapter: c.no, grade: g.grade }))));

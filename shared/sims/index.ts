@@ -26,6 +26,7 @@ import waves from './waves';
 import ohm from './ohm';
 import refraction from './refraction';
 import gas from './gas';
+import { bioSims } from './bio';
 
 export const sims = [
   measurement, displacement, velocity, motionGraph, uniformAccel, freeFall, projectile,
@@ -34,5 +35,10 @@ export const sims = [
   pendulum, waves, ohm, refraction, gas,
 ] as unknown as Sim[];
 
-export const simById: Record<string, Sim> = Object.fromEntries(sims.map((s) => [s.id, s]));
+/** Mọi mô phỏng của mọi môn. `sims` ở trên chỉ gồm Vật lí (giữ nguyên cho các trang, đề, thực nghiệm Vật lí). */
+export const allSims = [...sims, ...bioSims];
+export const simById: Record<string, Sim> = Object.fromEntries(allSims.map((s) => [s.id, s]));
+/** Các mô phỏng cùng môn với một mô phỏng. */
+export const sameSubject = (s: Sim) => (s.subject === 'biology' ? bioSims : sims);
+export { bioSims };
 export type { Sim } from './types';

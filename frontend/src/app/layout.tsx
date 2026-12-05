@@ -6,8 +6,8 @@ import { Header, Footer } from '@/components/common/Shell';
 import { getMe } from '@/lib/api';
 
 export const metadata: Metadata = {
-  title: { default: 'Vật lí Song ngữ · Trường THPT Mông Dương', template: '%s · Vật lí Song ngữ' },
-  description: 'Học Vật lí 10–12 qua mô phỏng 3D tương tác song ngữ Việt – Anh, bám sách Kết nối tri thức.',
+  title: { default: 'Khoa học tự nhiên mô phỏng · Trường THPT Mông Dương', template: '%s · KHTN mô phỏng' },
+  description: 'Học Khoa học tự nhiên (Vật lí, Sinh học) qua mô phỏng 3D tương tác, song ngữ Việt – Anh, bám sách Kết nối tri thức. Trường THPT Mông Dương, Quảng Ninh.',
   icons: { icon: '/favicon.png' },
 };
 export const viewport: Viewport = { themeColor: '#2f7bc8' };

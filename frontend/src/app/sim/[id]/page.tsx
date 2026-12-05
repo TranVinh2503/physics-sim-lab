@@ -23,14 +23,15 @@ export default async function SimPage({ params, searchParams }: { params: Promis
   const st = (await getMe()).session?.kind === 'student';
   const poeDone = st && sim.poe ? (await api<Jsonify<StudyState>>('/study/state')).done.poe.includes(id) : false;
   const lessons = lessonsOf(id);
+  const bio = sim.subject === 'biology', base = bio ? '/sinh-hoc' : '/simulations';
   return (
     <main className="wrap sim-page">
-      <Link className="back" href={sp.poe ? '/study' : `/simulations#lop-${sim.grade}`}>← {sp.poe ? <B en="Back to my tasks" vi="Về bài thực nghiệm" /> : (sim.grade === 9 ? <B en="Science 9 review" vi="Ôn tập KHTN 9" /> : <B en={`Grade ${sim.grade} simulations`} vi={`Mô phỏng lớp ${sim.grade}`} />)}</Link>
+      <Link className="back" href={sp.poe ? '/study' : `${base}#lop-${sim.grade}`}>← {sp.poe ? <B en="Back to my tasks" vi="Về bài thực nghiệm" /> : (sim.grade === 9 ? <B en="Science 9 review" vi="Ôn tập KHTN 9" /> : bio ? <B en={`Biology ${sim.grade}`} vi={`Sinh học ${sim.grade}`} /> : <B en={`Grade ${sim.grade} simulations`} vi={`Mô phỏng lớp ${sim.grade}`} />)}</Link>
       <div className="sim-head">
         <div className="tags">
           {lessons.length === 0 && <span className="tag"><B en={`Grade ${sim.grade}`} vi={`Lớp ${sim.grade}`} /></span>}
           {lessons.map((l) => (
-            <Link className="tag t-mech" key={`${l.grade}-${l.no}`} href={`/simulations#lop-${l.grade}`}>
+            <Link className="tag t-mech" key={`${l.grade}-${l.no}`} href={`${base}#lop-${l.grade}`}>
               {l.grade === 9 ? <B en={`Science 9 · Lesson ${l.no}`} vi={`KHTN 9 · Bài ${l.no}`} /> : <B en={`Grade ${l.grade} · Lesson ${l.no}`} vi={`Lớp ${l.grade} · Bài ${l.no}`} />}
             </Link>
           ))}

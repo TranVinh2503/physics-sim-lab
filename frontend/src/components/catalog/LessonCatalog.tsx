@@ -77,9 +77,10 @@ function GradePanel({ g }: { g: Grade }) {
 /** Số mô phỏng khác nhau trong một khối. */
 export const simCount = (g: Grade) => new Set(g.chapters.flatMap((c) => c.lessons.flatMap((l) => l.sims))).size;
 
-export function LessonCatalog() {
+/** Danh mục theo khối lớp. Mặc định: Vật lí; trang Sinh học truyền bioGrades. */
+export function LessonCatalog({ list = grades }: { list?: Grade[] }) {
   return (
-    <GradeTabs tabs={grades.map((g) => ({
+    <GradeTabs tabs={list.map((g) => ({
       key: String(g.grade), label: <Bi t={g.label} inline />,
       count: <>{simCount(g)} <B en="simulations" vi="mô phỏng" /></>, content: <GradePanel g={g} />,
     }))} />

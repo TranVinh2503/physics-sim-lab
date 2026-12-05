@@ -1,4 +1,4 @@
-# Vật lí Song ngữ · Bilingual Physics Lab
+# Khoa học tự nhiên mô phỏng · Natural Science Simulations
 
 **Trường THPT Mông Dương – Quảng Ninh**
 
@@ -14,6 +14,7 @@ Tài liệu nội bộ (thuyết minh đề tài, kế hoạch thực nghiệm `
 | **Bài toán** | Mỗi mô phỏng trình bày theo mạch **Vấn đề → Cho / Tìm → Công thức → Thay số → Kết quả**; công thức viết đúng kí hiệu SGK (KaTeX) và tự thay số theo thông số đang chọn. Nội dung ở `shared/content/problems.ts`; `shared/tests/problems.test.ts` tự tính lại từng biểu thức thay số để bắt lỗi công thức. |
 | **Bài tập vận dụng** | Dưới mỗi mô phỏng có 2 bài tập (soạn theo dạng bài SGK, giáo viên duyệt/thay bằng bài trong sách): học sinh nhập đáp số → Kiểm tra → xem lời giải → **Thử trên mô phỏng** (đặt số liệu của đề lên thanh điều chỉnh). Nội dung ở `shared/content/exercises.ts`; `shared/tests/exercises.test.ts` kiểm tra số liệu nằm trong dải thanh kéo và đáp số khớp kết quả mô phỏng. |
 | **Ảnh thẻ 3D** | Ảnh trên trang danh sách chụp từ chính cảnh 3D (`frontend/public/thumbs/<id>.webp`). Sau khi sửa cảnh 3D, chạy lại: bật trang (`npm run build -w frontend && npm run start -w frontend`) rồi `npm run thumbs -w frontend`. Thiếu ảnh thì thẻ tự vẽ hình 2D. |
+| **Sinh học 10–11** | Trang `/sinh-hoc`: 17 mô phỏng (10 bài lớp 10, 7 bài lớp 11) theo SGK Sinh học Kết nối tri thức, có 2D/3D và song ngữ. Mã ở `shared/sims/bio/`, danh mục bài ở `shared/content/biology.ts` (tên bài cần giáo viên Sinh học đối chiếu SGK), cảnh 3D ở `frontend/src/sims3d/biology.ts`, kiểm thử mô hình ở `shared/tests/biology.test.ts`. |
 | **Học tập** | Mỗi mô phỏng có bảng điều chỉnh, kiến thức, từ vựng có phiên âm IPA và phát âm, câu hỏi, chế độ VI / VI+EN / EN. |
 | **POE** | Nhiệm vụ Dự đoán – Quan sát – Giải thích ở 7 mô phỏng (rơi tự do, ném, quán tính, ma sát, cơ năng, Newton III, chuyển động tròn). Giáo viên chọn mô phỏng nào dùng trong buổi thực nghiệm. |
 | **Học sinh** | Đăng nhập bằng mã ẩn danh (ví dụ `10A1-K7QM`), không cần họ tên hay email. Trang `/study` dẫn từng bước: đồng ý tham gia → khảo sát đầu vào → kiểm tra trước → học mô phỏng + POE → kiểm tra sau → khảo sát cuối → (kiểm tra ghi nhớ). |
@@ -102,27 +103,9 @@ Mở http://localhost:3000.
 
 ## Triển khai
 
-**Bản chính thức: https://physic.aiteco.tech** — tự động deploy mỗi lần đẩy lên nhánh `main` (GitLab CI, runner tag `physic-deploy`, file `docker-compose.prod.yml`). Chi tiết máy chủ, runner, vhost, sao lưu: [`deploy/RUNNER.md`](deploy/RUNNER.md).
+**Bản chính thức: https://thptmongduong.com** (VPS riêng). Đẩy mã lên nhánh `main` của GitHub → GitHub Actions chạy kiểm tra (kiểu TypeScript, kiểm thử) → qua thì tự triển khai lên VPS. Chi tiết máy chủ, cách xem mật khẩu quản trị, sao lưu, cài lại: [`deploy/README.md`](deploy/README.md).
 
-**Máy chủ của trường hoặc VPS có Docker** (khuyên dùng). Tạo file `.env` cạnh `docker-compose.yml`:
-
-```bash
-AUTH_SECRET=...          # openssl rand -base64 48
-DB_PASSWORD=...
-ADMIN_EMAIL=...
-ADMIN_PASSWORD=...
-```
-
-```bash
-docker compose up -d --build
-docker compose exec backend npx tsx prisma/seed.ts     # chỉ chạy lần đầu
-```
-
-- Chỉ frontend mở cổng ra ngoài (3000). Backend và CSDL nằm trong mạng nội bộ của Docker.
-- Nếu học sinh truy cập qua `http://` trong mạng LAN (không có HTTPS), giữ `INSECURE_COOKIE=1` (mặc định), nếu không trình duyệt sẽ không lưu đăng nhập. Khi đã có tên miền và HTTPS (ví dụ qua Caddy hoặc Nginx), đặt `INSECURE_COOKIE=0`.
-
-**Sao lưu dữ liệu thực nghiệm:** ngoài CSV tải ở trang Kết quả, nên sao lưu CSDL sau mỗi buổi:
-`docker compose exec db pg_dump -U physics physics_lab > backup-$(date +%F).sql`
+Chạy thử bản production trên máy có Docker: tạo `.env` theo `.env.example` rồi `docker compose -f docker-compose.prod.yml up -d --build` (cần tên miền trỏ về máy để Caddy cấp HTTPS).
 
 ## Tài khoản và vai trò
 
