@@ -8,8 +8,7 @@ import { COLOR, V, hudPlot, panel, type View3D, type Vec } from './kit';
 export const measurement: View3D = (k, s) => {
   const h = s.h, r = 0.04;
   k.box(1.4, 0.06, 0.9, COLOR.wood, [0, -0.03, 0]);
-  k.box(0.05, h + 0.25, 0.05, COLOR.metal, [-0.28, (h + 0.25) / 2, 0], { metal: 0.7, rough: 0.3 });
-  k.box(0.36, 0.04, 0.05, COLOR.metal, [-0.12, h + 0.2, 0], { metal: 0.7, rough: 0.3 });
+  k.stand(h + 0.2, 0.3, 0.6, [-0.28, 0, 0]);
   k.box(0.07, 0.05, 0.07, COLOR.dark, [0, h + 0.14, 0]); // nam châm giữ bi
   k.ruler([-0.22, 0, 0.06], [-0.22, h, 0.06], h, h > 1.2 ? 0.5 : 0.2, { unit: 'm', fmt: (x) => n(x, 1), tick: [0.06, 0, 0] });
   if (s.method === 'gate') [h - 0.02, 0.06].forEach((y) => {
@@ -68,6 +67,7 @@ export const displacement: View3D = (k, s) => {
   };
   return {
     camera: { pos: [cx, span * 0.95 + 4, -cy + span * 0.9 + 5], target: [cx, 0, -cy] },
+    thumb: { pos: [cx, span * 0.6 + 2.5, -cy + span * 0.55 + 3], target: [cx, 0, -cy] },
     update(s) {
       const [x, y] = pos(s.t), d = Math.min(s.t * 2, s.d1 + s.d2);
       const pts: Vec[] = [P(0, 0)]; if (d > s.d1) pts.push(P(s.d1, 0)); pts.push(P(x, y));
@@ -120,11 +120,7 @@ export const velocity: View3D = (k, s, p) => {
 
 /* ---------- Đồ thị độ dịch chuyển – thời gian: hai xe trên đường ---------- */
 const car = (k: Parameters<View3D>[0], color: string) => {
-  const g = k.group();
-  k.box(2.4, 0.7, 1.2, color, [0, 0.55, 0], undefined, g);
-  k.box(1.3, 0.55, 1.1, '#dfe8ff', [-0.15, 1.15, 0], { opacity: 0.85 }, g);
-  [[-0.8, 0.55], [0.8, 0.55], [-0.8, -0.55], [0.8, -0.55]].forEach(([x, z]) => { k.cyl(0.3, 0.3, 0.2, '#1f2433', [x, 0.3, z], undefined, g).rotation.x = Math.PI / 2; });
-  return g;
+  return k.car(color);
 };
 export const motionGraph: View3D = (k, s, p) => {
   const S = 0.1, X0 = -100, X1 = 200; // 1 đơn vị = 10 m
@@ -172,6 +168,7 @@ export const uniformAccel: View3D = (k, s, p) => {
   const acc = k.arrow(COLOR.pink, 0.1), lab = k.label('', [0, 3.2, 0], { parent: c });
   return {
     camera: { pos: [20, 15, 33], target: [20, 1, 0] },
+    thumb: { pos: [6.5, 3.6, 8.5], target: [5, 0.8, 0] },
     update(s) {
       c.position.x = s.d * S;
       posts.forEach((m, i) => { m.visible = i >= 1 && i <= s.t; m.position.x = (v0 * i + 0.5 * a * i * i) * S; });
@@ -207,6 +204,7 @@ export const freeFall: View3D = (k, s, p) => {
   const tl = [0, 1].map((i) => k.label('', [xs[i], -r, r * 3], { color: COLORS[i] }));
   return {
     camera: { pos: [h * 0.75 + 4, h * 0.55 + 2, h * 1.05 + 6], target: [gap / 2, h / 2, 0] },
+    thumb: { pos: [h * 0.3 + 2.5, h * 0.82, h * 0.45 + 3], target: [gap / 2, h * 0.72, 0] },
     update(s, p) {
       s.balls.forEach((b: { y: number; landed: boolean; tLand: number; marks: number[] }, i: number) => {
         balls[i].position.y = Math.max(b.y, 0) + r;

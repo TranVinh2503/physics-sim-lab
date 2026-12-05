@@ -17,7 +17,7 @@ import { exercises } from '@bpl/shared/content/exercises';
 import { problems, type Given } from '@bpl/shared/content/problems';
 import { Tex } from '@/components/common/Tex';
 import { views3d } from '@/sims3d';
-import { hasWebGL, Kit, Stage, type Scene3D } from '@/sims3d/kit';
+import { hasWebGL, Kit, Stage, type CameraSpec, type Scene3D } from '@/sims3d/kit';
 
 const UI = {
   run: { en: 'Run', vi: 'Chạy' }, pause: { en: 'Pause', vi: 'Tạm dừng' }, reset: { en: 'Reset', vi: 'Làm lại' },
@@ -147,6 +147,10 @@ export default function SimViewer({ id, student, poeDone, poeFirst }: { id: stri
   const tabs = [...(sim.poe ? ['poe'] : []), 'controls', 'ideas', 'vocab', 'quiz'];
   const [tab, setTab] = useState(sim.poe && poeFirst ? 'poe' : 'controls');
   /* bảng bên phải (Điều chỉnh / Kiến thức / …) thu gọn được; nhớ lựa chọn trên máy */
+  /* ?shot=1: chế độ chụp ảnh thẻ (scripts/make-thumbs.mjs) — ẩn bảng đồ thị cho ảnh gọn */
+  const [shot, setShot] = useState(false);
+  const shotRef = useRef(false);
+  useEffect(() => { if (new URLSearchParams(location.search).has('shot')) { shotRef.current = true; setShot(true); } }, []);
   const [sideOpen, setSideOpen] = useState(true);
   useEffect(() => { if (localStorage.getItem('bpl_side') === '0') setSideOpen(false); }, []);
   const toggleSide = (open: boolean) => { setSideOpen(open); localStorage.setItem('bpl_side', open ? '1' : '0'); track('side_toggle', sim.id, { open }); };
@@ -205,6 +209,14 @@ export default function SimViewer({ id, student, poeDone, poeFirst }: { id: stri
     wrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  /* chế độ chụp ảnh thẻ: script gọi window.__shotStart() để chạy lại từ đầu (kể cả bài phải bấm Ném/Thả) */
+  useEffect(() => {
+    if (!shot) return;
+    const w = window as unknown as { __shotStart?: () => void };
+    w.__shotStart = () => { stateRef.current = sim.init(paramsRef.current); setRun(!sim.static); };
+    return () => { delete w.__shotStart; };
+  }, [shot, sim, setRun]);
+
   const reset = useCallback(() => {
     stateRef.current = sim.init(paramsRef.current);
     setRun(!sim.static && sim.autoplay !== false);
@@ -252,8 +264,11 @@ export default function SimViewer({ id, student, poeDone, poeFirst }: { id: stri
       kit = new Kit(stage.scene);
       bs = stateRef.current; bp = paramsRef.current; bl = langRef.current;
       sc = view(kit, stateRef.current, paramsRef.current);
-      const key = JSON.stringify(sc.camera);
-      if (key !== camKey) { camKey = key; stage.look(sc.camera); lastF = 0; }
+      /* chụp ảnh thẻ: góc riêng của cảnh, hoặc lại gần hơn 20 % */
+      const zoom = (c: CameraSpec): CameraSpec => ({ ...c, pos: c.pos.map((x, i) => c.target[i] + (x - c.target[i]) * 0.8) as CameraSpec['pos'] });
+      const cam = shotRef.current ? sc.thumb ?? zoom(sc.camera) : sc.camera;
+      const key = JSON.stringify(cam);
+      if (key !== camKey) { camKey = key; stage.look(cam); lastF = 0; }
       stage.setSky(sc.sky);
     };
     resetViewRef.current = () => { if (sc) { stage.look(sc.camera); lastF = 0; } };
@@ -349,7 +364,7 @@ export default function SimViewer({ id, student, poeDone, poeFirst }: { id: stri
       <LessonSteps onVocab={() => { openTab('vocab'); if (!sideOpen) toggleSide(true); window.scrollTo({ top: (wrapRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY - 130, behavior: 'smooth' }); }} />
       <section className="sim-main">
         <div className="stage-wrap" ref={wrapRef} id="buoc-thi-nghiem">
-          <div className={'stage mode-' + mode} ref={stageRef}>
+          <div className={'stage mode-' + mode + (shot ? ' shot' : '')} ref={stageRef}>
             <canvas ref={canvasRef} className="c2d" />
             {has3d && <div className="stage3d" ref={host3dRef} />}
             {has3d && <canvas ref={hudRef} className="hud3d" />}

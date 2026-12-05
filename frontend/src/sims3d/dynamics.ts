@@ -1,4 +1,5 @@
 /* Cảnh 3D: lực và chuyển động (chương III lớp 10). */
+import * as THREE from 'three';
 import { draw as D, n, pick, deg } from '@bpl/shared/engine/core';
 import { COLOR, V, hudPlot, type Kit, type View3D, type Vec } from './kit';
 
@@ -20,7 +21,8 @@ export const forces: View3D = (k, _s, p) => {
   const P = (x: number, y: number): Vec => [x * S, 0.35, -y * S];
   k.box(9, 0.3, 7, COLOR.wood, [0, 0, -0.6]);
   k.ground(16, 14, COLOR.ground, { y: -0.15 });
-  k.cyl(0.22, 0.22, 0.08, COLOR.dark, [0, 0.35, 0], { metal: 0.6 });
+  const ring = k.mesh3(new THREE.TorusGeometry(0.2, 0.045, 16, 48), '#c9ced6', [0, 0.35, 0], { metal: 0.95, rough: 0.2 });
+  ring.rotation.x = Math.PI / 2;
   const arrows: [number, number, string, string][] = [[F1, 0, COLOR.blue, `F₁ = ${n(F1, 1)} N`], [F2 * Math.cos(a), F2 * Math.sin(a), COLOR.orange, `F₂ = ${n(F2, 1)} N`], [rx, ry, COLOR.green, `F = ${n(F, 2)} N`]];
   if (p.bal) arrows.push([-rx, -ry, COLOR.red, `F₃ = ${n(F, 1)} N`]);
   arrows.forEach(([x, y, c, t], i) => {
@@ -38,7 +40,7 @@ export const forces: View3D = (k, _s, p) => {
 const SURF: Record<string, string> = { '0.5': '#e9d3a1', '0.2': '#d9b98c', '0.03': '#d8f0fb', '0': '#e8e4ff' };
 export const inertia: View3D = (k, _s, p) => {
   floor(k, -2, 80, SURF[String(p.mu)] || '#d9b98c');
-  const blk = k.box(1, 0.7, 0.9, '#c0392b', [0, 0.45, 0]);
+  const blk = k.crate(1, 0.7, 0.9, [0, 0.45, 0]);
   const push = k.arrow(COLOR.blue, 0.08), fr = k.arrow(COLOR.red, 0.07);
   const hand = k.sphere(0.2, '#f2c9a0', [-0.8, 0.5, 0]);
   const lab = k.label('', [0, 1.6, 0]);
@@ -62,9 +64,7 @@ export const inertia: View3D = (k, _s, p) => {
 /* ---------- Định luật II Newton: đẩy xe trên sàn ---------- */
 export const newton2: View3D = (k) => {
   floor(k, -2, 200, '#d9b98c', 10);
-  const cart = k.group();
-  k.box(1.6, 0.6, 1, '#2f5bea', [0, 0.7, 0], undefined, cart);
-  [[-0.55, 0.5], [0.55, 0.5], [-0.55, -0.5], [0.55, -0.5]].forEach(([x, z]) => { k.cyl(0.22, 0.22, 0.12, '#1f2433', [x, 0.25, z], undefined, cart).rotation.x = Math.PI / 2; });
+  const cart = k.trolley('#2f5bea');
   const Fa = k.arrow(COLOR.blue, 0.08), fr = k.arrow(COLOR.red, 0.07), acc = k.arrow(COLOR.pink, 0.06);
   const lab = k.label('', [0, 2.1, 0], { parent: cart });
   return {
@@ -87,21 +87,22 @@ export const newton2: View3D = (k) => {
 };
 
 /* ---------- Định luật III Newton: hai người trượt băng đẩy nhau ---------- */
-const skater = (k: Kit, color: string, m: number) => {
+const skater = (k: Kit, color: string, m: number, reach: number) => {
   const g = k.group(), sc = 0.75 + 0.35 * (m / 100);
-  k.cyl(0.25 * sc, 0.3 * sc, 1.1 * sc, color, [0, 0.75 * sc + 0.1, 0], undefined, g);
-  k.sphere(0.2 * sc, '#f2c9a0', [0, 1.5 * sc + 0.15, 0], undefined, g);
-  k.box(0.5, 0.06, 0.12, COLOR.metal, [0, 0.05, 0.12], { metal: 0.8 }, g); k.box(0.5, 0.06, 0.12, COLOR.metal, [0, 0.05, -0.12], { metal: 0.8 }, g);
+  const body = k.person(color, reach);
+  body.position.y = 0.08; body.scale.setScalar(sc); g.add(body);
+  for (const z of [-0.11 * sc, 0.11 * sc]) k.box(0.42 * sc, 0.025, 0.03, '#c9ced6', [0.04, 0.03, z], { metal: 0.9, rough: 0.2 }, g); // lưỡi giày trượt
   return g;
 };
 export const newton3: View3D = (k, _s, p) => {
   k.ground(40, 14, '#dcefff', { grid: 1 });
-  const A = skater(k, COLOR.blue, p.m1 as number), B = skater(k, COLOR.red, p.m2 as number);
+  const A = skater(k, COLOR.blue, p.m1 as number, 1), B = skater(k, COLOR.red, p.m2 as number, -1);
   const fa = k.arrow(COLOR.blue, 0.07), fb = k.arrow(COLOR.red, 0.07);
-  const la = k.label('', [0, 2.6, 0], { color: COLOR.blue, parent: A }), lb = k.label('', [0, 2.6, 0], { color: COLOR.red, parent: B });
+  const la = k.label('', [-0.9, 2.4, 0], { color: COLOR.blue, parent: A }), lb = k.label('', [0.9, 2.4, 0], { color: COLOR.red, parent: B });
   const S = 2; // phóng to khoảng cách để dễ nhìn
   return {
-    camera: { pos: [0, 5, 13], target: [0, 1, 0] },
+    camera: { pos: [0.5, 3, 8.5], target: [0, 1.1, 0] },
+    thumb: { pos: [0.6, 2.2, 5.2], target: [0, 1.05, 0] },
     update(s, p) {
       A.position.x = s.x1 * S; B.position.x = s.x2 * S;
       const on = s.t < 0.4, L = (p.F as number) * 0.006;
@@ -120,8 +121,10 @@ export const tension: View3D = (k, _s, p) => {
   k.box(Math.max(2 * hx + 1.2, 2), 0.25, 0.6, COLOR.wood, [0, y0 + 0.12, 0]);
   k.box(0.2, y0, 0.2, COLOR.wood, [-Math.max(hx + 0.5, 1), y0 / 2, 0]); k.box(0.2, y0, 0.2, COLOR.wood, [Math.max(hx + 0.5, 1), y0 / 2, 0]);
   [-1, 1].forEach((sg) => k.tube([[sg * hx, y0, 0], [lamp.x, lamp.y + 0.2, 0]], '#5b4636', 0.02));
-  k.sphere(0.28, '#ffe59a', [lamp.x, lamp.y, 0], { emissive: '#ffcf40' });
-  k.cyl(0.08, 0.3, 0.25, COLOR.dark, [lamp.x, lamp.y + 0.2, 0]);
+  /* đèn treo: chụp kim loại mở phía dưới + bóng đèn phát sáng */
+  k.mesh3(new THREE.CylinderGeometry(0.08, 0.42, 0.36, 40, 1, true), '#2f4f6f', [lamp.x, lamp.y + 0.08, 0], { metal: 0.6, rough: 0.35 }).material.side = THREE.DoubleSide;
+  k.cyl(0.05, 0.05, 0.12, '#c9a04a', [lamp.x, lamp.y + 0.24, 0], { metal: 0.9, rough: 0.3 });
+  k.sphere(0.15, '#fff4cc', [lamp.x, lamp.y - 0.06, 0], { emissive: '#ffd860' });
   const sc = Math.min(0.08, 1.8 / Math.max(T, (p.m as number) * (p.g as number)));
   [-1, 1].forEach((sg) => {
     const dir = V(sg * hx, y0 - lamp.y - 0.2, 0).normalize();
@@ -140,7 +143,7 @@ const PAIRS: Record<string, string> = { wood: '#d9b98c', rubber: '#b9b9b9', stee
 export const friction: View3D = (k, _s, p) => {
   floor(k, -2, 120, PAIRS[p.pair as string] || '#d9b98c', 10);
   const flat = p.face !== 'side', dims: Vec = flat ? [1.2, 0.4, 0.8] : [0.6, 0.8, 0.4];
-  const blk = k.box(...dims, '#a8743f', [0, dims[1] / 2 + 0.08, 0]);
+  const blk = k.crate(...dims, [0, dims[1] / 2 + 0.08, 0]);
   const Fa = k.arrow(COLOR.blue, 0.07), fr = k.arrow(COLOR.red, 0.07);
   const rope = k.line([[0, 0, 0], [1, 0, 0]], '#5b4636');
   const meter = k.cyl(0.08, 0.08, 0.7, '#f1c40f', [0, 0.3, 0]); meter.rotation.z = Math.PI / 2;
@@ -163,14 +166,20 @@ export const friction: View3D = (k, _s, p) => {
 
 /* ---------- Lực cản: người nhảy dù ---------- */
 export const drag: View3D = (k) => {
+  /* người nhảy dù: đồ bay cam, mũ bảo hiểm, ba lô dù */
   const diver = k.group([0, 0, 0]);
-  k.cyl(0.22, 0.25, 1.1, '#e67e22', [0, 0, 0], undefined, diver).rotation.z = Math.PI / 2;
-  k.sphere(0.18, '#f2c9a0', [0.7, 0.05, 0], undefined, diver);
-  [-1, 1].forEach((s) => { k.cyl(0.07, 0.07, 0.8, '#e67e22', [0.2, 0, s * 0.45], undefined, diver).rotation.x = Math.PI / 2; });
-  const chute = k.group([0, 2.4, 0]);
-  const dome = k.sphere(1.6, COLOR.red, [0, 0, 0], { opacity: 0.95 }, chute); dome.scale.set(1, 0.45, 1);
-  [-1, 1].forEach((sx) => [-1, 1].forEach((sz) => k.line([[sx * 1.4, 0, sz * 0.4], [0, -2.4, 0]], '#555')));
-  const lines = k.root.children.slice(-4);
+  const man = k.person('#e67e22', 0, '#e67e22');
+  man.position.y = -0.95; diver.add(man);
+  k.sphere(0.19, '#f5f5f5', [0, 0.75, 0], { rough: 0.3 }, diver); // mũ bảo hiểm
+  k.rbox(0.18, 0.42, 0.36, '#2c3550', [-0.25, 0.25, 0], { rough: 0.7 }, diver, 0.05); // ba lô dù
+  /* dù: vòm nhiều múi màu xen kẽ */
+  const chute = k.group([0, 2.6, 0]);
+  for (let i = 0; i < 10; i++) {
+    const seg = k.mesh3(new THREE.SphereGeometry(1.6, 8, 12, (i / 10) * Math.PI * 2, Math.PI * 2 / 10, 0, Math.PI / 2.3), i % 2 ? '#f5f5f5' : COLOR.red, [0, 0, 0], { rough: 0.6 }, chute);
+    seg.scale.set(1, 0.5, 1); (seg.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+  }
+  const lines: THREE.Object3D[] = [];
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; lines.push(k.line([[1.45 * Math.cos(a), 2.25, 1.45 * Math.sin(a)], [0, 0.45, 0]], '#4b5263', { opacity: 0.8 })); }
   const clouds = Array.from({ length: 14 }, (_, i) => {
     const c = k.group([((i * 53) % 24) - 12, 0, -6 - ((i * 7) % 10)]);
     [0, 0.9, -0.9].forEach((dx, j) => k.sphere(1.1 - j * 0.2, '#ffffff', [dx, j * 0.2, 0], { opacity: 0.92 }, c));
@@ -183,7 +192,7 @@ export const drag: View3D = (k) => {
     sky: '#a9d3f5',
     update(s, p) {
       chute.visible = s.open; lines.forEach((l) => (l.visible = s.open));
-      diver.rotation.z = s.open ? -Math.PI / 2 : 0;
+      diver.rotation.z = s.open ? 0 : -Math.PI / 2; // rơi tự do: nằm sấp; mở dù: đứng thẳng
       const span = 40;
       clouds.forEach((c, i) => { c.position.y = ((((i * 9) + s.y * 0.6) % span) + span) % span - span / 2; });
       const mg = (p.m as number) * G, kk = s.open ? 18 : 0.25, Fd = kk * s.v * s.v, sc = 2.2 / ((p.m as number) * G);

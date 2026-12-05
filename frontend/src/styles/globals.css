@@ -915,3 +915,12 @@ html[data-lang="both"] .brand-title > .l-vi, html[data-lang="both"] .brand-schoo
 .cj-n { font-size: 10.5px; padding: 0 6px; }
 @media (max-width: 720px) { .grade-tabs { position: static; } }
 .ch-jump { flex-wrap: wrap; overflow: visible; }
+
+/* nhãn trong cảnh 3D: chữ đậm, nền trắng mờ có viền, giống nhãn sách giáo khoa */
+.lbl3d { font: 800 12.5px/1.2 var(--font); padding: 3px 8px; border-radius: 8px; background: rgba(255, 255, 255, .92); border: 1px solid rgba(30, 50, 90, .12); box-shadow: 0 2px 6px rgba(20, 30, 70, .14); letter-spacing: .01em; }
+.lbl3d.nobg { background: none; border: 0; box-shadow: none; padding: 0; font-weight: 700; paint-order: stroke fill; -webkit-text-stroke: 3px #fff; text-shadow: 0 0 2px #fff; }
+
+.stage.shot .hud3d { display: none !important; }
+.thumb img { display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; }
+.sim-card .thumb img { transition: transform .35s ease; }
+.sim-card:hover .thumb img { transform: scale(1.05); }

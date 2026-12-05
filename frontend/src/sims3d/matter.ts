@@ -10,9 +10,7 @@ const G = 9.8;
 export const spring: View3D = (k, _s, p) => {
   const S = 3, top = 3.4, { L0, LIMIT } = SPRING; // phóng to 3 lần cho dễ nhìn
   k.ground(8, 6, COLOR.ground);
-  k.box(1.6, 0.12, 1, COLOR.dark, [0, 0.06, 0], { metal: 0.4 });
-  k.cyl(0.05, 0.05, top + 0.2, COLOR.metal, [-0.6, (top + 0.2) / 2, 0], { metal: 0.8, rough: 0.3 });
-  k.box(0.9, 0.08, 0.12, COLOR.metal, [-0.2, top + 0.04, 0], { metal: 0.8, rough: 0.3 });
+  k.stand(top, 0.7, 2.4, [-0.6, 0, 0]);
   const spr = k.spring('#8f9bb3', 18, 0.1, 0.014);
   const m = p.m as number, side = 0.16 + 0.08 * Math.cbrt(Math.max(m, 0.05));
   const mass = k.box(side, side, side, COLOR.orange, [0, 0, 0], { metal: 0.3 });

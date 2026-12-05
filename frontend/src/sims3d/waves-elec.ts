@@ -8,9 +8,8 @@ export const pendulum: View3D = (k, _s, p) => {
   const L = p.L as number, top = L + 0.6, rb = 0.04 + 0.035 * Math.cbrt(p.m as number);
   const planet = p.g === 1.6 ? '#c9c9c9' : p.g === 24.8 ? '#e3c196' : COLOR.ground;
   k.ground(4, 3, planet);
-  k.cyl(0.03, 0.03, top + 0.1, COLOR.dark, [-0.9, (top + 0.1) / 2, -0.3], { metal: 0.5 });
-  k.box(1.1, 0.05, 0.05, COLOR.dark, [-0.4, top + 0.1, -0.3], { metal: 0.5 });
-  k.box(0.05, 0.05, 0.35, COLOR.dark, [0, top + 0.1, -0.15], { metal: 0.5 });
+  k.stand(top + 0.1, 0.9, 1.6, [-0.9, 0, -0.3]);
+  k.cyl(0.02, 0.02, 0.32, '#d3d8df', [0, top + 0.1, -0.15], { metal: 0.95, rough: 0.18 }).rotation.x = Math.PI / 2;
   k.line([[0, top, 0], [0, top - L - 0.15, 0]], COLOR.grey, { dashed: true });
   const th0 = (p.th0 as number) * deg, arc: Vec[] = [];
   for (let t = -th0; t <= th0 + 1e-6; t += th0 / 30) arc.push([L * Math.sin(t), top - L * Math.cos(t), 0]);

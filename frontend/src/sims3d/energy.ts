@@ -10,13 +10,14 @@ export const workPower: View3D = (k, _s, p) => {
   k.ground(26, 12, COLOR.ground, { x: 5 });
   k.box(12, 0.06, 2.4, '#d9b98c', [5, 0.03, 0]);
   for (let x = 0; x <= 10; x += 2) { k.box(0.04, 0.02, 2.4, '#ffffff', [x, 0.07, 0], { opacity: 0.7 }); k.label(`${x} m`, [x, 0.1, 1.6], { size: 11, color: '#5b6478', bg: false }); }
-  const crate = k.box(0.9, 0.9, 0.9, '#b07a3c', [0, 0.51, 0]);
+  const crate = k.crate(0.9, 0.9, 0.9, [0, 0.51, 0]);
   const rope = k.line([[0, 0, 0], [1, 1, 0]], '#5b4636');
   const fA = k.arrow(COLOR.blue, 0.06), fx = k.arrow(COLOR.green, 0.05);
   const lab = k.label('', [0, 0, 0]);
   const L = 1.8, sc = 0.012;
   return {
     camera: { pos: [5, 4.5, 10], target: [5, 0.6, 0] },
+    thumb: { pos: [3.6, 2.6, 6], target: [3, 0.6, 0] },
     update(s, p) {
       const x = s.x, o = V(x + 0.45, 0.7, 0), end = o.clone().add(V(Math.cos(a) * L, Math.sin(a) * L, 0));
       crate.position.x = x;
@@ -52,6 +53,7 @@ export const energy: View3D = (k, s, p) => {
   });
   return {
     camera: { pos: [4, 9, 25], target: [3.5, 4, 0] },
+    thumb: { pos: [4, 9, 25], target: [3.5, 4, 0] },
     update(s, p) {
       const c = C.clone().add(V(Math.sin(s.th), -Math.cos(s.th), 0).multiplyScalar(R - r));
       ball.position.copy(c);
@@ -68,15 +70,19 @@ export const energy: View3D = (k, s, p) => {
 /* ---------- Va chạm: hai xe trên ray ---------- */
 export const collision: View3D = (k, _s, p) => {
   k.ground(22, 8, COLOR.ground);
-  k.box(16, 0.1, 0.9, '#7a8299', [0, 0.05, 0], { metal: 0.6 });
-  [-0.35, 0.35].forEach((z) => k.box(16, 0.06, 0.06, COLOR.metal, [0, 0.13, z], { metal: 0.8, rough: 0.2 }));
+  /* ray nhôm có rãnh dẫn bánh và chặn hai đầu */
+  k.rbox(16, 0.1, 1.0, '#b8bfca', [0, 0.05, 0], { metal: 0.85, rough: 0.35 }, undefined, 0.03);
+  [-0.2, 0.2].forEach((z) => k.box(16, 0.035, 0.05, '#8c94a3', [0, 0.115, z], { metal: 0.9, rough: 0.25 }));
+  [-8.05, 8.05].forEach((x) => k.rbox(0.12, 0.4, 1.0, '#3b4256', [x, 0.25, 0], { metal: 0.5, rough: 0.4 }, undefined, 0.03));
   for (let x = -7; x <= 7; x++) k.label(`${x}`, [x, 0.12, 0.85], { size: 10, color: '#5b6478', bg: false });
   const cart = (m: number, c: string) => {
-    const g = k.group(), h = 0.18 + 0.08 * m;
-    k.box(0.6, h, 0.6, c, [0, 0.2 + h / 2, 0], undefined, g);
-    [-0.2, 0.2].forEach((x) => [-0.32, 0.32].forEach((z) => { k.cyl(0.08, 0.08, 0.05, '#1f2433', [x, 0.17, z], undefined, g).rotation.x = Math.PI / 2; }));
-    if (p.type === 'stick') k.box(0.04, 0.15, 0.4, '#f1c40f', [0, 0.35, 0], undefined, g);
-    k.label(`${m} kg`, [0, h + 0.7, 0], { color: c, parent: g });
+    const g = k.group(), body = k.trolley(c);
+    body.scale.setScalar(0.42); body.position.y = 0.11; g.add(body);
+    /* quả nặng bằng đồng chồng trên xe: mỗi quả 0,5 kg */
+    const nW = Math.round(m * 2);
+    for (let i = 0; i < nW; i++) k.cyl(0.11, 0.11, 0.05, '#c9a04a', [((i % 2) - 0.5) * 0.24, 0.45 + Math.floor(i / 2) * 0.055, 0], { metal: 0.9, rough: 0.3 }, g);
+    if (p.type === 'stick') [-0.36, 0.36].forEach((x) => k.rbox(0.03, 0.12, 0.3, '#f1c40f', [x, 0.32, 0], { rough: 0.9 }, g, 0.01)); // miếng dán
+    k.label(`${m} kg`, [0, 0.95 + Math.ceil(nW / 2) * 0.055, 0], { color: c, parent: g });
     return g;
   };
   const c1 = cart(p.m1 as number, COLOR.blue), c2 = cart(p.m2 as number, COLOR.red);
@@ -84,6 +90,7 @@ export const collision: View3D = (k, _s, p) => {
   const lab = k.label('', [0, 2.3, 0]);
   return {
     camera: { pos: [0, 4, 9], target: [0, 0.3, 0] },
+    thumb: { pos: [0.4, 2.5, 7], target: [0, 0.35, 0] },
     update(s, p) {
       c1.position.x = s.x1; c2.position.x = s.x2;
       v1.set([s.x1, 1.2, 0], [s.u1 * 0.5, 0, 0]); v2.set([s.x2, 1.4, 0], [s.u2 * 0.5, 0, 0]);
@@ -97,7 +104,9 @@ export const collision: View3D = (k, _s, p) => {
 export const circular: View3D = (k, _s, p) => {
   const r = p.r as number, y = 1, rb = 0.07 + 0.04 * Math.cbrt(p.m as number);
   k.ground(30, 30, COLOR.ground, { grid: 0.5 });
-  k.cyl(0.06, 0.08, y, COLOR.dark, [0, y / 2, 0], { metal: 0.6 });
+  k.cyl(0.35, 0.4, 0.06, '#3b4256', [0, 0.03, 0], { metal: 0.5, rough: 0.4 });
+  k.cyl(0.035, 0.035, y, '#d3d8df', [0, y / 2, 0], { metal: 0.95, rough: 0.18 });
+  k.cyl(0.06, 0.06, 0.08, '#2f3542', [0, y, 0], { metal: 0.6, rough: 0.35 });
   const circle: Vec[] = []; for (let t = 0; t <= Math.PI * 2 + 0.01; t += 0.05) circle.push([r * Math.cos(t), 0.01, -r * Math.sin(t)]);
   k.line(circle, COLOR.grey, { dashed: true });
   const ball = k.sphere(rb, COLOR.orange, [r, y, 0], { rough: 0.35 });
@@ -107,6 +116,7 @@ export const circular: View3D = (k, _s, p) => {
   const lab = k.label('', [0, 0, 0]);
   return {
     camera: { pos: [r * 0.9 + 0.6, r * 1.3 + 1.5, r * 1.8 + 1.2], target: [0, 0.7, 0] },
+    thumb: { pos: [r * 0.6 + 0.3, r * 0.75 + 1.3, r * 1.3 + 0.8], target: [0, 0.6, 0] },
     update(s, p) {
       const v = p.v as number, sc = 0.15;
       if (!s.free) {
