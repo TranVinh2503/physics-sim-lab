@@ -165,3 +165,21 @@ model ExpertReview {
 
   @@unique([reviewerId, target])
 }
+
+/// Phiếu khảo sát việc học Vật lí + đăng kí tham gia thực nghiệm (gửi link công khai, không cần đăng nhập).
+/// answers: câu trả lời khảo sát (ẩn danh). Họ tên / lớp / SĐT chỉ có khi em đồng ý tham gia; chỉ giáo viên xem được.
+model RecruitResponse {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  answers        Json
+  join           String // yes | maybe | no
+  fullName       String?
+  className      String?
+  phone          String?
+  email          String?
+  sessions       String[] @default([])
+  parentInformed Boolean  @default(false)
+
+  @@index([createdAt])
+  @@index([className])
+}

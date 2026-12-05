@@ -29,6 +29,14 @@ describe('API backend', () => {
       expect((await get(p)).status, p).toBe(401);
     expect((await post('/poe', {})).status).toBe(401);
   });
+  it('phiếu khảo sát: trang giáo viên cần đăng nhập; phiếu thiếu → 400; ô bẫy → bỏ qua', async () => {
+    expect((await get('/teacher/recruits')).status).toBe(401);
+    expect((await get('/teacher/recruits.csv')).status).toBe(401);
+    const bad = await post('/khao-sat', { answers: {}, join: 'yes' });
+    expect(bad.status).toBe(400);
+    expect((await bad.json()).error).toContain('Chưa');
+    expect(await (await post('/khao-sat', { website: 'spam' })).json()).toEqual({ ok: true });
+  });
   it('khách gửi nhật ký: bỏ qua, không lỗi', async () => {
     expect(await (await post('/events', { events: [{ type: 'sim_open' }] })).json()).toEqual({ ok: true, stored: 0 });
   });
