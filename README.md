@@ -101,6 +101,8 @@ Mở http://localhost:3000.
 
 ## Triển khai
 
+**Bản chính thức: https://physic.aiteco.tech** — tự động deploy mỗi lần đẩy lên nhánh `main` (GitLab CI, runner tag `physic-deploy`, file `docker-compose.prod.yml`). Chi tiết máy chủ, runner, vhost, sao lưu: [`deploy/RUNNER.md`](deploy/RUNNER.md).
+
 **Máy chủ của trường hoặc VPS có Docker** (khuyên dùng). Tạo file `.env` cạnh `docker-compose.yml`:
 
 ```bash

@@ -1,0 +1,69 @@
+# Production trên máy docker 192.168.1.99, công khai tại https://physic.aiteco.tech
+#   docker compose -f docker-compose.prod.yml up -d --build      (CI/CD làm việc này, xem .gitlab-ci.yml)
+#
+# Đường đi: Internet -> 103.185.232.75 (NAT 80/443) -> máy biên 192.168.1.100 (nginx, TLS kết thúc ở đây,
+# /etc/gitlab/trusted-configs/physic.aiteco.tech.conf, bản mẫu ở deploy/nginx/) -> 192.168.1.99:${APP_PORT} (frontend).
+# Backend và CSDL chỉ nằm trong mạng nội bộ của stack. Biến môi trường đọc từ .env cạnh file này (không đưa vào git),
+# trên máy 99 là /home/careid/physics-sim-lab-deploy/.env (xem deploy/RUNNER.md).
+name: physics-sim-lab
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: physics
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Hãy đặt DB_PASSWORD trong .env}
+      POSTGRES_DB: physics_lab
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U physics -d physics_lab"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      labels: { app: physics-sim-lab }
+    image: physics-sim-lab-backend:prod
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://physics:${DB_PASSWORD}@db:5432/physics_lab
+      AUTH_SECRET: ${AUTH_SECRET:?Hãy đặt AUTH_SECRET trong .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Hãy đặt ADMIN_EMAIL trong .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Hãy đặt ADMIN_PASSWORD trong .env}
+      ADMIN_NAME: ${ADMIN_NAME:-Quản trị viên}
+      # Có HTTPS ở máy biên -> cookie chỉ gửi qua HTTPS.
+      INSECURE_COOKIE: "0"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 6
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args: { BACKEND_URL: http://backend:4000 }
+      labels: { app: physics-sim-lab }
+    image: physics-sim-lab-frontend:prod
+    restart: unless-stopped
+    depends_on:
+      backend: { condition: service_healthy }
+    # Chỉ bind vào địa chỉ LAN, máy biên 192.168.1.100 chuyển tiếp tới đây.
+    ports: ["192.168.1.99:${APP_PORT:-49880}:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+
+volumes:
+  pgdata:
